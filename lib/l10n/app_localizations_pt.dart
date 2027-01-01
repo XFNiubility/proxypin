@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -78,6 +79,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enabledHTTP2 => 'Enable HTTP2';
 
   @override
+  String get localOnly => 'Local-only connections';
+
+  @override
+  String get localOnlyTip => 'When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.';
+
+  @override
   String get serverNotStart => 'Proxy server not started';
 
   @override
@@ -115,6 +122,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get remoteDeviceList => 'Remote Device List';
+
+  @override
+  String get unknownApplication => 'Unknown app';
 
   @override
   String get myQRCode => 'My QR Code';
@@ -450,7 +460,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get domainBlacklist => 'Proxy Domain Blacklist';
 
   @override
-  String get domainFilter => 'Proxy Domain List';
+  String get domainFilter => 'Domain Filter';
+
+  @override
+  String get apiFilter => 'API Filter';
+
+  @override
+  String get apiWhitelist => 'API Whitelist';
+
+  @override
+  String get apiBlacklist => 'API Blacklist';
+
+  @override
+  String get apiWhitelistDescribe => 'Only whitelisted requests are recorded; overrides the blacklist';
+
+  @override
+  String get apiBlacklistDescribe => 'Matched requests are forwarded but not recorded';
+
+  @override
+  String get urlOrPath => 'URL / Path';
 
   @override
   String get appWhitelist => 'App Whitelist';
@@ -710,6 +738,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientCertificate => 'Client Certificate (mTLS)';
 
   @override
+  String get legacyCaChainAuto => 'Auto (client matching)';
+
+  @override
+  String get legacyCaChainAutoShort => 'Auto';
+
+  @override
+  String get legacyCaChainOff => 'Off';
+
+  @override
+  String get legacyCaChainTitle => 'Signing chain';
+
+  @override
   String get importClientCert => 'Import Client Certificate(.p12)';
 
   @override
@@ -906,6 +946,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clearConfirmSubtitle => 'Show a confirmation dialog before clearing captured records';
+
+  @override
+  String get rememberSearch => 'Remember last search';
+
+  @override
+  String get rememberSearchSubtitle => 'Restore and apply the last search on startup';
 
   @override
   String get unlimited => 'Unlimited';
@@ -1171,6 +1217,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sponsorAfdian => 'AFDIAN';
+
+  @override
+  String get meshPinSubtitle => 'Private mesh networking and remote desktop across your devices';
 
   @override
   String get privacy => 'Privacy';
@@ -1498,6 +1547,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get filtered => 'Filtered';
+
+  @override
+  String get timeFormat => 'Formato da hora';
+
+  @override
+  String get timeFormatSubtitle => 'Exibição da hora das requisições (12h / 24h)';
+
+  @override
+  String get timeFormat24 => '24h';
+
+  @override
+  String get timeFormat12 => '12h';
+
+  @override
+  String get boringfail => 'CVE-2026-114015 (Apple)';
+
+  @override
+  String get boringfailDescribe =>
+      'Serve a malformed certificate plus the genuine upstream chain to bypass certificate validation on vulnerable iOS/macOS clients. Breaks certificate validation for other clients; HTTP/3 is unaffected.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1569,6 +1637,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get enabledHTTP2 => 'Habilitar HTTP/2';
+
+  @override
+  String get localOnly => 'Local-only connections';
+
+  @override
+  String get localOnlyTip => 'When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.';
 
   @override
   String get serverNotStart => 'Servidor proxy não iniciado';
@@ -1841,6 +1915,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get domainFilter => 'Filtro de domínios';
+
+  @override
+  String get apiFilter => 'Filtro de API';
+
+  @override
+  String get apiWhitelist => 'Lista branca de API';
+
+  @override
+  String get apiBlacklist => 'Lista negra de API';
+
+  @override
+  String get apiWhitelistDescribe => 'Apenas solicitações na lista branca são registradas; substitui a lista negra';
+
+  @override
+  String get apiBlacklistDescribe => 'Solicitações correspondentes são encaminhadas, mas não registradas';
+
+  @override
+  String get urlOrPath => 'URL / Caminho';
 
   @override
   String get appWhitelist => 'Lista branca de apps';
@@ -2347,4 +2439,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get overview => 'Visão geral';
+
+  @override
+  String get timeFormat => 'Formato da hora';
+
+  @override
+  String get timeFormatSubtitle => 'Exibição da hora das requisições (12h / 24h)';
+
+  @override
+  String get timeFormat24 => '24h';
+
+  @override
+  String get timeFormat12 => '12h';
 }

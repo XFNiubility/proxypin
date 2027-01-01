@@ -103,7 +103,7 @@ abstract class AppLocalizations {
     Locale('th'),
     Locale('vi'),
     Locale('zh'),
-    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @breakpoint.
@@ -244,6 +244,18 @@ abstract class AppLocalizations {
   /// **'Enable HTTP2'**
   String get enabledHTTP2;
 
+  /// No description provided for @localOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-only connections'**
+  String get localOnly;
+
+  /// No description provided for @localOnlyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.'**
+  String get localOnlyTip;
+
   /// No description provided for @serverNotStart.
   ///
   /// In en, this message translates to:
@@ -321,6 +333,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remote Device List'**
   String get remoteDeviceList;
+
+  /// No description provided for @unknownApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown app'**
+  String get unknownApplication;
 
   /// No description provided for @myQRCode.
   ///
@@ -985,8 +1003,44 @@ abstract class AppLocalizations {
   /// No description provided for @domainFilter.
   ///
   /// In en, this message translates to:
-  /// **'Proxy Domain List'**
+  /// **'Domain Filter'**
   String get domainFilter;
+
+  /// No description provided for @apiFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'API Filter'**
+  String get apiFilter;
+
+  /// No description provided for @apiWhitelist.
+  ///
+  /// In en, this message translates to:
+  /// **'API Whitelist'**
+  String get apiWhitelist;
+
+  /// No description provided for @apiBlacklist.
+  ///
+  /// In en, this message translates to:
+  /// **'API Blacklist'**
+  String get apiBlacklist;
+
+  /// No description provided for @apiWhitelistDescribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Only whitelisted requests are recorded; overrides the blacklist'**
+  String get apiWhitelistDescribe;
+
+  /// No description provided for @apiBlacklistDescribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched requests are forwarded but not recorded'**
+  String get apiBlacklistDescribe;
+
+  /// No description provided for @urlOrPath.
+  ///
+  /// In en, this message translates to:
+  /// **'URL / Path'**
+  String get urlOrPath;
 
   /// No description provided for @appWhitelist.
   ///
@@ -1474,6 +1528,30 @@ abstract class AppLocalizations {
   /// **'Client Certificate (mTLS)'**
   String get clientCertificate;
 
+  /// No description provided for @legacyCaChainAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (client matching)'**
+  String get legacyCaChainAuto;
+
+  /// No description provided for @legacyCaChainAutoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get legacyCaChainAutoShort;
+
+  /// No description provided for @legacyCaChainOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get legacyCaChainOff;
+
+  /// No description provided for @legacyCaChainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing chain'**
+  String get legacyCaChainTitle;
+
   /// No description provided for @importClientCert.
   ///
   /// In en, this message translates to:
@@ -1851,6 +1929,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show a confirmation dialog before clearing captured records'**
   String get clearConfirmSubtitle;
+
+  /// No description provided for @rememberSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember last search'**
+  String get rememberSearch;
+
+  /// No description provided for @rememberSearchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore and apply the last search on startup'**
+  String get rememberSearchSubtitle;
 
   /// No description provided for @unlimited.
   ///
@@ -2367,6 +2457,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AFDIAN'**
   String get sponsorAfdian;
+
+  /// No description provided for @meshPinSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private mesh networking and remote desktop across your devices'**
+  String get meshPinSubtitle;
 
   /// No description provided for @privacy.
   ///
@@ -2979,6 +3075,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filtered'**
   String get filtered;
+
+  /// No description provided for @timeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Format'**
+  String get timeFormat;
+
+  /// No description provided for @timeFormatSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request timestamp display (12h / 24h)'**
+  String get timeFormatSubtitle;
+
+  /// No description provided for @timeFormat24.
+  ///
+  /// In en, this message translates to:
+  /// **'24h'**
+  String get timeFormat24;
+
+  /// No description provided for @timeFormat12.
+  ///
+  /// In en, this message translates to:
+  /// **'12h'**
+  String get timeFormat12;
+
+  /// No description provided for @boringfail.
+  ///
+  /// In en, this message translates to:
+  /// **'CVE-2026-114015 (Apple)'**
+  String get boringfail;
+
+  /// No description provided for @boringfailDescribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve a malformed certificate plus the genuine upstream chain to bypass certificate validation on vulnerable iOS/macOS clients. Breaks certificate validation for other clients; HTTP/3 is unaffected.'**
+  String get boringfailDescribe;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -3003,9 +3135,9 @@ Future<AppLocalizations> lookupAppLocalizations(Locale locale) {
       {
         switch (locale.scriptCode) {
           case 'Hant':
-            return app_localizations_zh
-                .loadLibrary()
-                .then((dynamic _) => app_localizations_zh.AppLocalizationsZhHant());
+            return app_localizations_zh.loadLibrary().then(
+              (dynamic _) => app_localizations_zh.AppLocalizationsZhHant(),
+            );
         }
         break;
       }
@@ -3041,8 +3173,10 @@ Future<AppLocalizations> lookupAppLocalizations(Locale locale) {
       return app_localizations_zh.loadLibrary().then((dynamic _) => app_localizations_zh.AppLocalizationsZh());
   }
 
-  throw FlutterError('AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

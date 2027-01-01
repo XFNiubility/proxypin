@@ -46,6 +46,12 @@
   "domainBlacklist": "Daftar hitam domain",
   "domainBlacklistDescribe": "Domain pada daftar hitam tidak akan diproksikan",
   "domainFilter": "Filter domain",
+  "apiFilter": "Filter API",
+  "apiWhitelist": "Daftar Putih API",
+  "apiBlacklist": "Daftar Hitam API",
+  "apiWhitelistDescribe": "Hanya permintaan dalam daftar putih yang dicatat; menimpa daftar hitam",
+  "apiBlacklistDescribe": "Permintaan yang cocok tetap diteruskan tetapi tidak dicatat",
+  "urlOrPath": "URL / Jalur",
   "domainList": "Daftar domain",
   "domainListSubtitle": "Permintaan terakhir: {time}, jumlah: {count}",
   "domainWhitelist": "Daftar putih domain",
@@ -63,6 +69,8 @@
   "enable": "Aktifkan",
   "enableSelect": "Aktifkan pilih",
   "enabledHTTP2": "Aktifkan HTTP/2",
+  "localOnly": "Local-only connections",
+  "localOnlyTip": "When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.",
   "enabledHttps": "Aktifkan proxy HTTPS",
   "enableScript": "Aktifkan script",
   "enterMatchData": "Masukkan data untuk dicocokkan",
@@ -277,5 +285,9 @@
   "statusPaused": "Dijeda",
   "pause": "Jeda",
   "resume": "Lanjutkan",
-  "overview": "Ringkasan"
+  "overview": "Ringkasan",
+  "timeFormat": "Format Waktu",
+  "timeFormatSubtitle": "Tampilan waktu permintaan (12 jam / 24 jam)",
+  "timeFormat24": "24j",
+  "timeFormat12": "12j"
 }

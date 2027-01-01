@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -78,6 +79,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get enabledHTTP2 => 'Aktifkan HTTP/2';
 
   @override
+  String get localOnly => 'Local-only connections';
+
+  @override
+  String get localOnlyTip => 'When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.';
+
+  @override
   String get serverNotStart => 'Server proxy belum dimulai';
 
   @override
@@ -115,6 +122,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get remoteDeviceList => 'Daftar perangkat jarak jauh';
+
+  @override
+  String get unknownApplication => 'Unknown app';
 
   @override
   String get myQRCode => 'QR saya';
@@ -453,6 +463,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get domainFilter => 'Filter domain';
 
   @override
+  String get apiFilter => 'Filter API';
+
+  @override
+  String get apiWhitelist => 'Daftar Putih API';
+
+  @override
+  String get apiBlacklist => 'Daftar Hitam API';
+
+  @override
+  String get apiWhitelistDescribe => 'Hanya permintaan dalam daftar putih yang dicatat; menimpa daftar hitam';
+
+  @override
+  String get apiBlacklistDescribe => 'Permintaan yang cocok tetap diteruskan tetapi tidak dicatat';
+
+  @override
+  String get urlOrPath => 'URL / Jalur';
+
+  @override
   String get appWhitelist => 'Daftar putih aplikasi';
 
   @override
@@ -708,6 +736,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get clientCertificate => 'Client Certificate (mTLS)';
 
   @override
+  String get legacyCaChainAuto => 'Auto (client matching)';
+
+  @override
+  String get legacyCaChainAutoShort => 'Auto';
+
+  @override
+  String get legacyCaChainOff => 'Off';
+
+  @override
+  String get legacyCaChainTitle => 'Signing chain';
+
+  @override
   String get importClientCert => 'Import Client Certificate(.p12)';
 
   @override
@@ -902,6 +942,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get clearConfirmSubtitle => 'Tampilkan konfirmasi sebelum membersihkan tangkapan';
+
+  @override
+  String get rememberSearch => 'Remember last search';
+
+  @override
+  String get rememberSearchSubtitle => 'Restore and apply the last search on startup';
 
   @override
   String get unlimited => 'Tak terbatas';
@@ -1167,6 +1213,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sponsorAfdian => 'AFDIAN';
+
+  @override
+  String get meshPinSubtitle => 'Private mesh networking and remote desktop across your devices';
 
   @override
   String get privacy => 'Privacy';
@@ -1494,4 +1543,23 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get filtered => 'Filtered';
+
+  @override
+  String get timeFormat => 'Format Waktu';
+
+  @override
+  String get timeFormatSubtitle => 'Tampilan waktu permintaan (12 jam / 24 jam)';
+
+  @override
+  String get timeFormat24 => '24j';
+
+  @override
+  String get timeFormat12 => '12j';
+
+  @override
+  String get boringfail => 'CVE-2026-114015 (Apple)';
+
+  @override
+  String get boringfailDescribe =>
+      'Serve a malformed certificate plus the genuine upstream chain to bypass certificate validation on vulnerable iOS/macOS clients. Breaks certificate validation for other clients; HTTP/3 is unaffected.';
 }

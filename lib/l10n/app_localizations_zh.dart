@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -78,6 +79,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enabledHTTP2 => '启用HTTP2';
 
   @override
+  String get localOnly => '仅允许本机连接';
+
+  @override
+  String get localOnlyTip => '关闭后仅监听 127.0.0.1，其他设备无法连接代理';
+
+  @override
   String get serverNotStart => '未开启抓包';
 
   @override
@@ -115,6 +122,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remoteDeviceList => '远程设备列表';
+
+  @override
+  String get unknownApplication => '未知应用';
 
   @override
   String get myQRCode => '我的二维码';
@@ -449,7 +459,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get domainBlacklist => '代理域名黑名单';
 
   @override
-  String get domainFilter => '域名代理列表';
+  String get domainFilter => '域名过滤';
+
+  @override
+  String get apiFilter => 'API 过滤';
+
+  @override
+  String get apiWhitelist => 'API 白名单';
+
+  @override
+  String get apiBlacklist => 'API 黑名单';
+
+  @override
+  String get apiWhitelistDescribe => '仅记录白名单内请求，启用后黑名单失效';
+
+  @override
+  String get apiBlacklistDescribe => '命中的请求照常转发，但不记录';
+
+  @override
+  String get urlOrPath => 'URL / 路径';
 
   @override
   String get appWhitelist => '应用白名单';
@@ -705,6 +733,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clientCertificate => '客户端证书 (mTLS)';
 
   @override
+  String get legacyCaChainAuto => '自动（按客户端匹配）';
+
+  @override
+  String get legacyCaChainAutoShort => '自动';
+
+  @override
+  String get legacyCaChainOff => '关闭';
+
+  @override
+  String get legacyCaChainTitle => '签名链';
+
+  @override
   String get importClientCert => '导入客户端证书 (.p12)';
 
   @override
@@ -897,6 +937,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clearConfirmSubtitle => '开启后，点击清理抓包记录会先弹出确认框';
+
+  @override
+  String get rememberSearch => '记住上次搜索';
+
+  @override
+  String get rememberSearchSubtitle => '启动时自动恢复并应用上次搜索条件';
 
   @override
   String get unlimited => '无限制';
@@ -1159,6 +1205,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sponsorAfdian => '爱发电赞助';
+
+  @override
+  String get meshPinSubtitle => '跨设备组网与远程桌面，连接你的私有网络';
 
   @override
   String get privacy => '隐私';
@@ -1481,6 +1530,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filtered => '过滤';
+
+  @override
+  String get timeFormat => '时间格式';
+
+  @override
+  String get timeFormatSubtitle => '请求列表时间显示格式 (12小时 / 24小时)';
+
+  @override
+  String get timeFormat24 => '24小时';
+
+  @override
+  String get timeFormat12 => '12小时';
+
+  @override
+  String get boringfail => 'CVE-2026-114015（Apple）';
+
+  @override
+  String get boringfailDescribe => '对存在漏洞的 iOS/macOS 客户端下发畸形叶子证书和真实上游证书链，绕过证书校验。会导致其他客户端证书校验失败，且不影响 HTTP/3。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1554,6 +1621,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get enabledHTTP2 => '啟用HTTP2';
 
   @override
+  String get localOnly => '僅允許本機連線';
+
+  @override
+  String get localOnlyTip => '關閉後僅監聽 127.0.0.1，其他裝置無法連線代理';
+
+  @override
   String get serverNotStart => '未開啟抓包';
 
   @override
@@ -1591,6 +1664,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get remoteDeviceList => '遠端裝置列表';
+
+  @override
+  String get unknownApplication => '未知應用';
 
   @override
   String get myQRCode => '我的二維碼';
@@ -1919,7 +1995,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get domainBlacklist => '代理網域名稱黑名單';
 
   @override
-  String get domainFilter => '網域名稱代理列表';
+  String get domainFilter => '網域過濾';
+
+  @override
+  String get apiFilter => 'API 過濾';
+
+  @override
+  String get apiWhitelist => 'API 白名單';
+
+  @override
+  String get apiBlacklist => 'API 黑名單';
+
+  @override
+  String get apiWhitelistDescribe => '僅記錄白名單內請求，啟用後黑名單失效';
+
+  @override
+  String get apiBlacklistDescribe => '命中的請求照常轉發，但不記錄';
+
+  @override
+  String get urlOrPath => 'URL / 路徑';
 
   @override
   String get appWhitelist => '應用程式白名單';
@@ -2172,6 +2266,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get importCaP12 => '匯入根憑證 (.p12)';
 
   @override
+  String get legacyCaChainAuto => '自動（按用戶端匹配）';
+
+  @override
+  String get legacyCaChainAutoShort => '自動';
+
+  @override
+  String get legacyCaChainOff => '關閉';
+
+  @override
+  String get legacyCaChainTitle => '簽章鏈';
+
+  @override
   String get trustCa => '信任憑證';
 
   @override
@@ -2354,6 +2460,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get clearConfirmSubtitle => '開啟後，點擊清理抓包記錄會先彈出確認框';
+
+  @override
+  String get rememberSearch => '記住上次搜尋';
+
+  @override
+  String get rememberSearchSubtitle => '啟動時自動恢復並套用上次搜尋條件';
 
   @override
   String get unlimited => '無限制';
@@ -2571,6 +2683,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sponsorAfdian => '愛發電贊助';
 
   @override
+  String get meshPinSubtitle => '跨裝置組網與遠端桌面，連接你的私有網路';
+
+  @override
   String get privacyPolicy => '隱私協議';
 
   @override
@@ -2772,4 +2887,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get filtered => '過濾';
+
+  @override
+  String get timeFormat => '時間格式';
+
+  @override
+  String get timeFormatSubtitle => '請求列表時間顯示格式 (12小時 / 24小時)';
+
+  @override
+  String get timeFormat24 => '24小時';
+
+  @override
+  String get timeFormat12 => '12小時';
+
+  @override
+  String get boringfail => 'CVE-2026-114015（Apple）';
+
+  @override
+  String get boringfailDescribe => '對存在漏洞的 iOS/macOS 用戶端下發畸形葉子憑證和真實上游憑證鏈，繞過憑證校驗。會導致其他用戶端憑證校驗失敗，且不影響 HTTP/3。';
 }

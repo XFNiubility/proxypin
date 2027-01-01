@@ -26,9 +26,13 @@ import 'package:proxypin/network/channel/channel_dispatcher.dart';
 import 'package:proxypin/network/components/host_filter.dart';
 import 'package:proxypin/network/components/manager/client_cert_manager.dart';
 import 'package:proxypin/network/handle/relay_handle.dart';
+import 'package:proxypin/network/http/http.dart';
 import 'package:proxypin/network/mqtt/protocol_sniffer.dart';
 import 'package:proxypin/network/socks/socks5.dart';
 import 'package:proxypin/network/util/attribute_keys.dart';
+import 'package:proxypin/network/util/cert/emudhra.dart';
+import 'package:proxypin/network/util/cert/legacy_chain_selector.dart';
+import 'package:proxypin/network/util/client_hello.dart';
 import 'package:proxypin/network/util/crts.dart';
 import 'package:proxypin/network/util/logger.dart';
 import 'package:proxypin/network/util/process_info.dart';
@@ -49,7 +53,7 @@ abstract class Network {
     _channelInitializer.call(channel);
     channel.dispatcher.channelActive(channelContext, channel);
 
-    channel.socket.listen((data) => onEvent(data, channelContext, channel),
+    channel.readSubscription = channel.socket.listen((data) => onEvent(data, channelContext, channel),
         onError: (error, StackTrace trace) =>
             channel.dispatcher.exceptionCaught(channelContext, channel, error, trace: trace),
         onDone: () => channel.dispatcher.channelInactive(channelContext, channel));
@@ -84,7 +88,8 @@ class Server extends Network {
   Server(this.configuration, {this.listener});
 
   Future<ServerSocket> bind(int port) async {
-    serverSocket = await ServerSocket.bind(InternetAddress.anyIPv4, port);
+    final address = configuration.bindLocalOnly ? InternetAddress.loopbackIPv4 : InternetAddress.anyIPv4;
+    serverSocket = await ServerSocket.bind(address, port);
     serverSubscription = serverSocket.listen((socket) {
       var channel = Channel(socket);
       _connections.add(channel);
@@ -178,8 +183,31 @@ class Server extends Network {
       return;
     }
 
+    final isTlsPrefix = data.isNotEmpty &&
+        data[0] == 0x16 &&
+        (data.length < 2 || data[1] == 0x03) &&
+        (data.length < 3 || data[2] <= 0x03);
+
     //ssl握手
-    if (hostAndPort?.isSsl() == true || TLS.isTLSClientHello(data)) {
+    if (hostAndPort?.isSsl() == true ||
+        TLS.isTLSClientHello(data) ||
+        channel.tlsHandshakeBuffer != null ||
+        isTlsPrefix) {
+      final buffer = channel.tlsHandshakeBuffer ??= BytesBuilder();
+      buffer.add(data);
+
+      // ClientHello 可能因 MTU/MSS 拆成多个 TCP 读事件。首条 TLS 记录未到齐时
+      // 不能升级，也不能把半截数据交给 HTTP 解码器，等待后续分片即可。
+      final bufferedLength = buffer.length;
+      if (bufferedLength < 5) return;
+      final header = buffer.toBytes();
+      if (header[0] == 0x16) {
+        final recordLength = 5 + ((header[3] << 8) | header[4]);
+        if (bufferedLength < recordLength) return;
+      }
+
+      data = buffer.takeBytes();
+      channel.tlsHandshakeBuffer = null;
       ssl(channelContext, channel, data);
       return;
     }
@@ -195,15 +223,43 @@ class Server extends Network {
 
   /// ssl握手
   void ssl(ChannelContext channelContext, Channel channel, Uint8List data) async {
+    // 等待上游 TLS 和证书期间，明文订阅不能继续把后续分片送入 ssl()。
+    // SecureSocket.secureServer 会接管该订阅；仅不解密转发时需要恢复。
+    channel.pauseRead();
     var hostAndPort = channelContext.host;
-    String? serviceName = TLS.getDomain(data) ?? hostAndPort?.host;
+    final ProxyInfo? socksProxy = channelContext.getAttribute(AttributeKeys.socks5Proxy);
+    String? serviceName = TLS.getDomain(data) ?? hostAndPort?.host ?? socksProxy?.host;
     Channel? remoteChannel;
+    var usingBoringfailCertificate = false;
+
+    // 在任何 await 之前固定本次连接的模式和 CONNECT UA，避免配置更新或后续请求造成串用。
+    final configuredChain = configuration.emudhraChain;
+    final boringfailEnabled = configuration.boringfail;
+    final connectRequest = channelContext.currentRequest;
+    final connectUserAgent = configuredChain == EmudhraChains.auto &&
+            connectRequest != null &&
+            connectRequest.method == HttpMethod.connect
+        ? connectRequest.headers.get('User-Agent')
+        : null;
+    TlsClientHello? clientHello;
+    if (configuredChain == EmudhraChains.auto) {
+      clientHello = TlsClientHello.parse(data);
+    }
+    final selectedChainId = LegacyChainSelector.resolve(configuredChain,
+        clientHello: clientHello, userAgent: connectUserAgent);
+    if (configuredChain == EmudhraChains.auto) {
+      logger.d('[${channelContext.clientChannel?.id}] $serviceName auto legacy chain: '
+          '${selectedChainId ?? 'normal'}, ja3: ${clientHello?.ja3Hash ?? 'unavailable'}, '
+          'ua: ${connectUserAgent == null ? 'absent' : 'present'}');
+    }
+
     try {
       bool isHttp = true;
 
       if (hostAndPort == null) {
         var domain = serviceName;
-        var port = 443;
+        // SNI 只提供主机名，目标端口由 SOCKS5 CONNECT 指定。
+        var port = socksProxy?.port ?? 443;
 
         if (domain == null) {
           var remote = await ProcessInfoPlugin.getRemoteAddressByPort(channel.remoteSocketAddress.port);
@@ -226,9 +282,13 @@ class Server extends Network {
       remoteChannel = channelContext.serverChannel;
 
       if (!isHttp || HostFilter.filter(hostAndPort.host) || !configuration.enableSsl) {
-        remoteChannel = remoteChannel ?? await channelContext.connectServerChannel(hostAndPort, RelayHandler(channel));
+        // hostAndPort 的主机可能来自 SNI，TCP 落点仍以 SOCKS5 CONNECT 目标为准。
+        final connectTarget = channelContext.resolveConnectTarget(hostAndPort);
+        remoteChannel =
+            remoteChannel ?? await channelContext.connectServerChannel(connectTarget, RelayHandler(channel));
         relay(channel, remoteChannel);
         channel.dispatcher.channelRead(channelContext, channel, data);
+        channel.resumeRead();
         return;
       }
 
@@ -243,7 +303,10 @@ class Server extends Network {
       }
 
       //ssl自签证书
-      var certificate = await CertificateManager.getCertificateContext(serviceName!);
+      var certificateResult = await CertificateManager.getCertificateContextWithMode(serviceName!,
+          chainId: selectedChainId, boringfail: boringfailEnabled, port: hostAndPort.port);
+      var certificate = certificateResult.context;
+      usingBoringfailCertificate = certificateResult.boringfail;
       var selectedProtocol = remoteChannel?.selectedProtocol;
 
       final offeredProtocols = TLS.supportProtocols(data);
@@ -288,9 +351,11 @@ class Server extends Network {
       logger.e('[${channelContext.clientChannel?.id}] $hostAndPort ssl error', error: error, stackTrace: trace);
 
       //客户端ssl验证失败时, 拉取远程服务器真实证书重新生成叶子证书, 客户端重连后即可通过校验
-      if (error is TlsException && serviceName != null) {
+      if (error is TlsException && serviceName != null && !usingBoringfailCertificate) {
         try {
-          var refreshed = await CertificateManager.generateByRemoteCert(serviceName, remoteChannel?.peerCertificate);
+          var refreshed = await CertificateManager.generateByRemoteCert(
+              serviceName, remoteChannel?.peerCertificate,
+              chainId: selectedChainId);
           if (refreshed) {
             logger.i('[${channelContext.clientChannel?.id}] $serviceName regenerate certificate by remote cert');
           }

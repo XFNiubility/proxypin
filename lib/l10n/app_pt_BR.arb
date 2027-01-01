@@ -46,6 +46,12 @@
   "domainBlacklist": "Lista negra de domínios",
   "domainBlacklistDescribe": "Domínios da lista negra não serão proxyados",
   "domainFilter": "Filtro de domínios",
+  "apiFilter": "Filtro de API",
+  "apiWhitelist": "Lista branca de API",
+  "apiBlacklist": "Lista negra de API",
+  "apiWhitelistDescribe": "Apenas solicitações na lista branca são registradas; substitui a lista negra",
+  "apiBlacklistDescribe": "Solicitações correspondentes são encaminhadas, mas não registradas",
+  "urlOrPath": "URL / Caminho",
   "domainList": "Lista de domínios",
   "domainListSubtitle": "Última requisição: {time}, quantidade: {count}",
   "domainWhitelist": "Lista branca de domínios",
@@ -63,6 +69,8 @@
   "enable": "Ativar",
   "enableSelect": "Ativar seleção",
   "enabledHTTP2": "Habilitar HTTP/2",
+  "localOnly": "Local-only connections",
+  "localOnlyTip": "When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.",
   "enabledHttps": "Habilitar proxy HTTPS",
   "enableScript": "Habilitar script",
   "enterMatchData": "Insira os dados para corresponder",
@@ -276,5 +284,9 @@
   "statusPaused": "Pausado",
   "pause": "Pausar",
   "resume": "Retomar",
-  "overview": "Visão geral"
+  "overview": "Visão geral",
+  "timeFormat": "Formato da hora",
+  "timeFormatSubtitle": "Exibição da hora das requisições (12h / 24h)",
+  "timeFormat24": "24h",
+  "timeFormat12": "12h"
 }

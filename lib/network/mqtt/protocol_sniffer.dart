@@ -83,8 +83,9 @@ class ProtocolSniffer extends ChannelHandler<Uint8List> {
     } else {
       var upstream = channelContext.serverChannel;
       var needsListen = upstream == null;
+      // MQTT over TLS 同样遵循 SOCKS5 目标地址优先；remote 中的 SNI 主机仅用于 TLS。
       upstream ??= await channelContext.connectServerChannel(
-        remote,
+        channelContext.resolveConnectTarget(remote),
         RelayHandler(channel),
       );
       if (!upstream.isSsl) {
@@ -115,5 +116,11 @@ class ProtocolSniffer extends ChannelHandler<Uint8List> {
     final firstBytes = Uint8List.fromList(_pending);
     _pending.clear();
     await channel.dispatcher.channelRead(channelContext, channel, firstBytes);
+  }
+
+  @override
+  void exceptionCaught(ChannelContext channelContext, Channel channel, dynamic error, {StackTrace? trace}) {
+    // 握手和首包识别阶段仍交给原 HTTP handler，由它生成错误记录并通知拦截器。
+    httpHandler.exceptionCaught(channelContext, channel, error, trace: trace);
   }
 }

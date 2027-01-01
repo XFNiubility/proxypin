@@ -36,6 +36,7 @@ import '../js/script_engine.dart';
 class ScriptManager {
   static String template = """
 // e.g. Add/Update/Remove：Queries、Headers、Body
+// Tip: console.qr("TEXT") renders TEXT as a QR code in the log console.
 async function onRequest(context, request) {
   console.log(request.url);
   //Update or add Header
@@ -62,7 +63,7 @@ async function onResponse(context, request, response) {
   bool enabled = true;
   List<ScriptItem> list = [];
 
-  final ExpiringCache<ScriptItem, String> _scriptMap = ExpiringCache<ScriptItem, String>(Duration(minutes: 15));
+  final ExpiringCache<ScriptItem, String> _scriptMap = ExpiringCache<ScriptItem, String>(Duration(hours: 24));
 
   static late JavaScriptRuntimePool flutterJsPool;
 
@@ -114,9 +115,11 @@ async function onResponse(context, request, response) {
     }
 
     var level = args.removeAt(0);
+    final isQr = level == 'qr';
     String output = args.join(' ');
     if (level == 'info') level = 'warn';
-    LogInfo logInfo = LogInfo(level, output);
+    if (isQr) level = 'log';
+    LogInfo logInfo = LogInfo(level, output, isQr: isQr);
     for (int i = 0; i < _logHandlers.length; i++) {
       _logHandlers[i].handle.call(logInfo);
     }
@@ -143,8 +146,10 @@ async function onResponse(context, request, response) {
     _scriptMap.clear();
   }
 
-  static Future<File> get _path async {
-    final path = await Paths.homePath();
+  Future<String> _home() async => Paths.homePath();
+
+  Future<File> get _path async {
+    final path = await _home();
     var file = File('$path${separator}script.json');
     if (!await file.exists()) {
       await file.create();
@@ -152,24 +157,33 @@ async function onResponse(context, request, response) {
     return file;
   }
 
-  Future<String?> getScript(ScriptItem item) async {
-    // Local script (existing behavior)
-    if (_scriptMap.containsKey(item)) {
-      return _scriptMap[item]!;
-    }
-
+  Future<String?> getScript(ScriptItem item, {bool refresh = false}) async {
     // Remote script
     if (item.remoteUrl != null && item.remoteUrl!.trim().isNotEmpty) {
+      if (!refresh) {
+        final cached = _scriptMap[item];
+        if (cached != null) return cached;
+      }
       var script = await _fetchRemoteScript(item);
+      if (script != null) {
+        _scriptMap[item] = script;
+        return script;
+      }
+
+      // 远端不可用或内容无效时，保留最后一次成功下载的脚本。
+      script = await _readScriptFile(item);
       if (script != null) {
         _scriptMap[item] = script;
       }
       return script;
     }
 
-    final home = await Paths.homePath();
-    var script = await File(home + item.scriptPath!).readAsString();
-    _scriptMap[item] = script;
+    final cached = _scriptMap[item];
+    if (cached != null) return cached;
+    final script = await _readScriptFile(item);
+    if (script != null) {
+      _scriptMap[item] = script;
+    }
     return script;
   }
 
@@ -179,14 +193,27 @@ async function onResponse(context, request, response) {
       return null;
     }
 
-    final resp = await http.get(Uri.parse(url));
+    final client = http.Client();
+    try {
+      final resp = await client.get(Uri.parse(url));
+      if (resp.statusCode < 200 || resp.statusCode >= 300) {
+        logger.w('Remote script fetch failed: HTTP ${resp.statusCode} $url');
+        return null;
+      }
 
-    final bytes = resp.bodyBytes;
-
-    final content = utf8.decode(bytes);
-    _scriptMap[item] = content;
-
-    return content;
+      final content = utf8.decode(resp.bodyBytes);
+      final hadCacheFile = item.scriptPath?.isNotEmpty == true;
+      await _writeScriptFile(item, content);
+      if (!hadCacheFile) {
+        await flushConfig();
+      }
+      return content;
+    } catch (e) {
+      logger.w('Remote script fetch failed: $url $e');
+      return null;
+    } finally {
+      client.close();
+    }
   }
 
   bool _isHttpUrl(String url) {
@@ -195,40 +222,49 @@ async function onResponse(context, request, response) {
     return uri.scheme == 'http' || uri.scheme == 'https';
   }
 
-  ///添加脚本
-  Future<void> addScript(ScriptItem item, String? script) async {
-    // Remote script: script is treated as initial cache (optional)
-    if (item.remoteUrl != null && item.remoteUrl!.trim().isNotEmpty) {
-      list.add(item);
-      return;
+  Future<String?> _readScriptFile(ScriptItem item) async {
+    final scriptPath = item.scriptPath;
+    if (scriptPath == null || scriptPath.isEmpty) {
+      return null;
     }
 
-    script ??= template;
-    final path = await Paths.homePath();
-    String scriptPath = "${separator}scripts$separator${RandomUtil.randomString(16)}.js";
-    var file = File(path + scriptPath);
+    final file = File(await _home() + scriptPath);
+    if (!await file.exists()) {
+      return null;
+    }
+    return file.readAsString();
+  }
+
+  Future<void> _writeScriptFile(ScriptItem item, String script) async {
+    item.scriptPath ??= "${separator}scripts$separator${RandomUtil.randomString(16)}.js";
+    final file = File(await _home() + item.scriptPath!);
     await file.create(recursive: true);
-    file.writeAsString(script);
-    item.scriptPath = scriptPath;
+    await file.writeAsString(script, flush: true);
+  }
+
+  ///添加脚本
+  Future<void> addScript(ScriptItem item, String? script) async {
+    final isRemote = item.remoteUrl != null && item.remoteUrl!.trim().isNotEmpty;
+    script ??= isRemote ? '' : template;
+    await _writeScriptFile(item, script);
     list.add(item);
-    _scriptMap[item] = script;
+    if (script.isNotEmpty && !isRemote) {
+      _scriptMap[item] = script;
+    }
   }
 
   ///更新脚本
   Future<void> updateScript(ScriptItem item, String script) async {
-    // Remote scripts: update cache file (treat as local override of cache)
-    if (item.remoteUrl != null && item.remoteUrl!.trim().isNotEmpty) {
+    if (item.scriptPath != null && _scriptMap[item] == script) {
+      return;
+    }
+
+    await _writeScriptFile(item, script);
+    if (item.remoteUrl?.trim().isNotEmpty == true) {
+      _scriptMap.remove(item);
+    } else {
       _scriptMap[item] = script;
-      return;
     }
-
-    if (_scriptMap[item] == script) {
-      return;
-    }
-
-    final home = await Paths.homePath();
-    File(home + item.scriptPath!).writeAsString(script);
-    _scriptMap[item] = script;
   }
 
   ///删除脚本
@@ -237,7 +273,7 @@ async function onResponse(context, request, response) {
     _scriptMap.remove(item);
 
     if (item.scriptPath != null) {
-      final home = await Paths.homePath();
+      final home = await _home();
       File(home + item.scriptPath!).delete();
     }
   }
@@ -247,7 +283,7 @@ async function onResponse(context, request, response) {
     while (list.isNotEmpty) {
       var item = list.removeLast();
       if (item.scriptPath != null) {
-        final home = await Paths.homePath();
+        final home = await _home();
         File(home + item.scriptPath!).delete();
       }
     }
@@ -379,15 +415,22 @@ class LogInfo {
   final DateTime time;
   final String level;
   final String output;
+  final bool isQr;
 
-  LogInfo(this.level, this.output, {DateTime? time}) : time = time ?? DateTime.now();
+  LogInfo(this.level, this.output, {DateTime? time, this.isQr = false}) : time = time ?? DateTime.now();
 
   factory LogInfo.fromJson(Map<String, dynamic> json) {
-    return LogInfo(json['level'], json['output'], time: DateTime.fromMillisecondsSinceEpoch(json['time']));
+    return LogInfo(json['level'], json['output'],
+        time: DateTime.fromMillisecondsSinceEpoch(json['time']), isQr: json['isQr'] == true);
   }
 
   Map<String, dynamic> toJson() {
-    return {'time': time.millisecondsSinceEpoch, 'level': level, 'output': output};
+    return {
+      'time': time.millisecondsSinceEpoch,
+      'level': level,
+      'output': output,
+      if (isQr) 'isQr': true,
+    };
   }
 
   @override

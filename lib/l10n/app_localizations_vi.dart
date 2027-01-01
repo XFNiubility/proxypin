@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -78,6 +79,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get enabledHTTP2 => 'Bật HTTP/2';
 
   @override
+  String get localOnly => 'Local-only connections';
+
+  @override
+  String get localOnlyTip => 'When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.';
+
+  @override
   String get serverNotStart => 'Chưa khởi động proxy';
 
   @override
@@ -115,6 +122,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remoteDeviceList => 'Danh sách thiết bị từ xa';
+
+  @override
+  String get unknownApplication => 'Unknown app';
 
   @override
   String get myQRCode => 'Mã QR của tôi';
@@ -453,6 +463,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get domainFilter => 'Bộ lọc miền';
 
   @override
+  String get apiFilter => 'Lọc API';
+
+  @override
+  String get apiWhitelist => 'Danh sách trắng API';
+
+  @override
+  String get apiBlacklist => 'Danh sách đen API';
+
+  @override
+  String get apiWhitelistDescribe => 'Chỉ ghi lại yêu cầu trong danh sách trắng; vô hiệu danh sách đen';
+
+  @override
+  String get apiBlacklistDescribe => 'Yêu cầu khớp vẫn được chuyển tiếp nhưng không ghi lại';
+
+  @override
+  String get urlOrPath => 'URL / Đường dẫn';
+
+  @override
   String get appWhitelist => 'Danh sách trắng ứng dụng';
 
   @override
@@ -708,6 +736,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clientCertificate => 'Client Certificate (mTLS)';
 
   @override
+  String get legacyCaChainAuto => 'Auto (client matching)';
+
+  @override
+  String get legacyCaChainAutoShort => 'Auto';
+
+  @override
+  String get legacyCaChainOff => 'Off';
+
+  @override
+  String get legacyCaChainTitle => 'Signing chain';
+
+  @override
   String get importClientCert => 'Import Client Certificate(.p12)';
 
   @override
@@ -902,6 +942,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get clearConfirmSubtitle => 'Hiện hộp xác nhận trước khi xóa gói tin';
+
+  @override
+  String get rememberSearch => 'Remember last search';
+
+  @override
+  String get rememberSearchSubtitle => 'Restore and apply the last search on startup';
 
   @override
   String get unlimited => 'Không giới hạn';
@@ -1165,6 +1211,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sponsorAfdian => 'AFDIAN';
+
+  @override
+  String get meshPinSubtitle => 'Private mesh networking and remote desktop across your devices';
 
   @override
   String get privacy => 'Privacy';
@@ -1492,4 +1541,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get filtered => 'Filtered';
+
+  @override
+  String get timeFormat => 'Định dạng giờ';
+
+  @override
+  String get timeFormatSubtitle => 'Hiển thị thời gian yêu cầu (12h / 24h)';
+
+  @override
+  String get timeFormat24 => '24h';
+
+  @override
+  String get timeFormat12 => '12h';
+
+  @override
+  String get boringfail => 'CVE-2026-114015 (Apple)';
+
+  @override
+  String get boringfailDescribe =>
+      'Serve a malformed certificate plus the genuine upstream chain to bypass certificate validation on vulnerable iOS/macOS clients. Breaks certificate validation for other clients; HTTP/3 is unaffected.';
 }

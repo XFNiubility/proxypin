@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -78,6 +79,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get enabledHTTP2 => 'เปิดใช้ HTTP/2';
 
   @override
+  String get localOnly => 'Local-only connections';
+
+  @override
+  String get localOnlyTip => 'When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.';
+
+  @override
   String get serverNotStart => 'ยังไม่เริ่มพร็อกซี';
 
   @override
@@ -115,6 +122,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get remoteDeviceList => 'รายการอุปกรณ์ระยะไกล';
+
+  @override
+  String get unknownApplication => 'Unknown app';
 
   @override
   String get myQRCode => 'QR ของฉัน';
@@ -453,6 +463,24 @@ class AppLocalizationsTh extends AppLocalizations {
   String get domainFilter => 'ตัวกรองโดเมน';
 
   @override
+  String get apiFilter => 'ตัวกรอง API';
+
+  @override
+  String get apiWhitelist => 'บัญชีขาว API';
+
+  @override
+  String get apiBlacklist => 'บัญชีดำ API';
+
+  @override
+  String get apiWhitelistDescribe => 'บันทึกเฉพาะคำขอในบัญชีขาวเท่านั้น; จะแทนที่บัญชีดำ';
+
+  @override
+  String get apiBlacklistDescribe => 'คำขอที่ตรงกันจะถูกส่งต่อตามปกติแต่ไม่บันทึก';
+
+  @override
+  String get urlOrPath => 'URL / เส้นทาง';
+
+  @override
   String get appWhitelist => 'บัญชีขาวแอป';
 
   @override
@@ -708,6 +736,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get clientCertificate => 'Client Certificate (mTLS)';
 
   @override
+  String get legacyCaChainAuto => 'Auto (client matching)';
+
+  @override
+  String get legacyCaChainAutoShort => 'Auto';
+
+  @override
+  String get legacyCaChainOff => 'Off';
+
+  @override
+  String get legacyCaChainTitle => 'Signing chain';
+
+  @override
   String get importClientCert => 'Import Client Certificate(.p12)';
 
   @override
@@ -902,6 +942,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get clearConfirmSubtitle => 'แสดงกล่องยืนยันก่อนล้างแพ็กเก็ต';
+
+  @override
+  String get rememberSearch => 'Remember last search';
+
+  @override
+  String get rememberSearchSubtitle => 'Restore and apply the last search on startup';
 
   @override
   String get unlimited => 'ไม่จำกัด';
@@ -1165,6 +1211,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sponsorAfdian => 'AFDIAN';
+
+  @override
+  String get meshPinSubtitle => 'Private mesh networking and remote desktop across your devices';
 
   @override
   String get privacy => 'Privacy';
@@ -1492,4 +1541,23 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get filtered => 'Filtered';
+
+  @override
+  String get timeFormat => 'รูปแบบเวลา';
+
+  @override
+  String get timeFormatSubtitle => 'การแสดงเวลาคำขอ (12 ชม. / 24 ชม.)';
+
+  @override
+  String get timeFormat24 => '24 ชม.';
+
+  @override
+  String get timeFormat12 => '12 ชม.';
+
+  @override
+  String get boringfail => 'CVE-2026-114015 (Apple)';
+
+  @override
+  String get boringfailDescribe =>
+      'Serve a malformed certificate plus the genuine upstream chain to bypass certificate validation on vulnerable iOS/macOS clients. Breaks certificate validation for other clients; HTTP/3 is unaffected.';
 }

@@ -28,6 +28,8 @@ import 'package:proxypin/network/util/crts.dart';
 import 'package:proxypin/network/util/logger.dart';
 import 'package:proxypin/storage/local_storage.dart';
 import 'package:proxypin/storage/shared_preference_keys.dart';
+import 'package:proxypin/ui/component/legacy_ca_chain_setting.dart';
+import 'package:proxypin/ui/component/boringfail_setting.dart';
 import 'package:proxypin/ui/component/utils.dart';
 import 'package:proxypin/ui/mobile/menu/drawer.dart';
 import 'package:proxypin/ui/mobile/setting/client_cert.dart';
@@ -77,6 +79,11 @@ class _MobileSslState extends State<MobileSslWidget> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _clearLegacyChain() async {
+    await widget.proxyServer.configuration.clearLegacyChain();
+    if (mounted) setState(() {});
   }
 
   @override
@@ -140,6 +147,9 @@ class _MobileSslState extends State<MobileSslWidget> {
                 title: Text(localizations.clientCertificate),
                 trailing: const Icon(Icons.keyboard_arrow_right),
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MobileClientCertPage()))),
+            Divider(height: 0, thickness: 0.3, color: dividerColor),
+            LegacyCaChainSetting(configuration: widget.proxyServer.configuration),
+            BoringfailSetting(configuration: widget.proxyServer.configuration, desktop: false),
           ]),
           const SizedBox(height: 12),
           // Export options
@@ -171,6 +181,7 @@ class _MobileSslState extends State<MobileSslWidget> {
                   showConfirmDialog(context, title: localizations.generateCA, content: localizations.generateCADescribe,
                       onConfirm: () async {
                     await CertificateManager.generateNewRootCA();
+                    await _clearLegacyChain();
                     if (context.mounted) FlutterToastr.show(localizations.success, context);
                     if (Platform.isIOS) _refreshStatus();
                   });
@@ -183,6 +194,7 @@ class _MobileSslState extends State<MobileSslWidget> {
                       title: localizations.resetDefaultCA,
                       content: localizations.resetDefaultCADescribe, onConfirm: () async {
                     await CertificateManager.resetDefaultRootCA();
+                    await _clearLegacyChain();
                     if (context.mounted) FlutterToastr.show(localizations.success, context);
                     if (Platform.isIOS) _refreshStatus();
                   });
@@ -217,6 +229,7 @@ class _MobileSslState extends State<MobileSslWidget> {
                   var bytes = await file.xFile.readAsBytes();
                   try {
                     await CertificateManager.importPkcs12(bytes, password);
+                    await _clearLegacyChain();
                     if (context.mounted) {
                       FlutterToastr.show(localizations.success, context);
                       Navigator.pop(context);

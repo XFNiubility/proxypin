@@ -15,9 +15,11 @@
  */
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_toastr/flutter_toastr.dart';
 import 'package:proxypin/l10n/app_localizations.dart';
 import 'package:proxypin/network/bin/configuration.dart';
 import 'package:proxypin/network/bin/server.dart';
+import 'package:proxypin/network/util/logger.dart';
 import 'package:proxypin/network/components/manager/hosts_manager.dart';
 import 'package:proxypin/network/components/manager/network_condition_manager.dart';
 import 'package:proxypin/network/components/manager/request_block_manager.dart';
@@ -103,7 +105,7 @@ class _SettingState extends State<Setting> {
                 },
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
               _ProxyMenu(proxyServer: widget.proxyServer),
-              item(localizations.domainFilter, onPressed: hostFilter),
+              item(localizations.filter, onPressed: hostFilter),
               item(localizations.hosts, onPressed: hosts),
               item(localizations.requestBlock, onPressed: showRequestBlock),
               item(localizations.requestRewrite, onPressed: requestRewrite),
@@ -266,6 +268,27 @@ class _ProxyMenuState extends State<_ProxyMenu> {
           Expanded(
               child: Padding(
                   padding: const EdgeInsets.only(left: 15),
+                  child: Text(localizations.localOnly, style: const TextStyle(fontSize: 14)))),
+          Tooltip(
+              message: localizations.localOnlyTip,
+              child: SwitchWidget(
+                  value: configuration.bindLocalOnly,
+                  scale: 0.75,
+                  onChanged: (val) async {
+                    try {
+                      await updateBindLocalOnly(widget.proxyServer, val);
+                    } catch (error) {
+                      if (!context.mounted) return;
+                      showBindLocalOnlyError(context, error);
+                    }
+                  })),
+          SizedBox(width: 10)
+        ]),
+        const Divider(thickness: 0.3, height: 8),
+        Row(children: [
+          Expanded(
+              child: Padding(
+                  padding: const EdgeInsets.only(left: 15),
                   child: Text(localizations.enabledHTTP2, style: const TextStyle(fontSize: 14)))),
           SwitchWidget(
               value: configuration.enabledHttp2,
@@ -332,12 +355,15 @@ class _ProxyMenuState extends State<_ProxyMenu> {
           child: Switch(
               hoverColor: Colors.transparent,
               value: configuration.enableSystemProxy,
-              onChanged: (val) {
-                widget.proxyServer.setSystemProxyEnable(val);
-                configuration.enableSystemProxy = val;
-                setState(() {
-                  changed = true;
-                });
+              onChanged: (val) async {
+                try {
+                  await widget.proxyServer.setSystemProxyEnable(val);
+                  if (mounted) setState(() {});
+                  await configuration.flushConfig();
+                } catch (error) {
+                  logger.e('set system proxy failed', error: error);
+                  if (mounted) FlutterToastr.show(localizations.fail, context, duration: 3);
+                }
               })),
       SizedBox(width: 10)
     ]);

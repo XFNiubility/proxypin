@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -78,6 +79,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enabledHTTP2 => 'Habilitar HTTP/2';
 
   @override
+  String get localOnly => 'Local-only connections';
+
+  @override
+  String get localOnlyTip => 'When disabled, the proxy listens only on 127.0.0.1 and other devices cannot connect.';
+
+  @override
   String get serverNotStart => 'El servidor proxy no se ha iniciado';
 
   @override
@@ -115,6 +122,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get remoteDeviceList => 'Lista de dispositivos remotos';
+
+  @override
+  String get unknownApplication => 'Unknown app';
 
   @override
   String get myQRCode => 'Mi QR';
@@ -453,6 +463,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get domainFilter => 'Filtro de dominios';
 
   @override
+  String get apiFilter => 'Filtro de API';
+
+  @override
+  String get apiWhitelist => 'Lista blanca de API';
+
+  @override
+  String get apiBlacklist => 'Lista negra de API';
+
+  @override
+  String get apiWhitelistDescribe => 'Solo se registran las solicitudes de la lista blanca; anula la lista negra';
+
+  @override
+  String get apiBlacklistDescribe => 'Las solicitudes coincidentes se reenvían pero no se registran';
+
+  @override
+  String get urlOrPath => 'URL / Ruta';
+
+  @override
   String get appWhitelist => 'Lista blanca de apps';
 
   @override
@@ -708,6 +736,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientCertificate => 'Client Certificate (mTLS)';
 
   @override
+  String get legacyCaChainAuto => 'Auto (client matching)';
+
+  @override
+  String get legacyCaChainAutoShort => 'Auto';
+
+  @override
+  String get legacyCaChainOff => 'Off';
+
+  @override
+  String get legacyCaChainTitle => 'Signing chain';
+
+  @override
   String get importClientCert => 'Import Client Certificate(.p12)';
 
   @override
@@ -902,6 +942,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clearConfirmSubtitle => 'Mostrar confirmación antes de borrar capturas';
+
+  @override
+  String get rememberSearch => 'Remember last search';
+
+  @override
+  String get rememberSearchSubtitle => 'Restore and apply the last search on startup';
 
   @override
   String get unlimited => 'Ilimitado';
@@ -1166,6 +1212,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sponsorAfdian => 'AFDIAN';
+
+  @override
+  String get meshPinSubtitle => 'Private mesh networking and remote desktop across your devices';
 
   @override
   String get privacy => 'Privacy';
@@ -1493,4 +1542,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get filtered => 'Filtered';
+
+  @override
+  String get timeFormat => 'Formato de hora';
+
+  @override
+  String get timeFormatSubtitle => 'Mostrar hora de las solicitudes (12h / 24h)';
+
+  @override
+  String get timeFormat24 => '24h';
+
+  @override
+  String get timeFormat12 => '12h';
+
+  @override
+  String get boringfail => 'CVE-2026-114015 (Apple)';
+
+  @override
+  String get boringfailDescribe =>
+      'Serve a malformed certificate plus the genuine upstream chain to bypass certificate validation on vulnerable iOS/macOS clients. Breaks certificate validation for other clients; HTTP/3 is unaffected.';
 }
